@@ -251,6 +251,12 @@ z = np.random.rand(100)
 - What happens if you replace `100` with `5`?
 - Why do all three arrays need compatible lengths?
 
+### Answers
+
+1. **Expected range:** `np.random.rand(100)` generates 100 random floating-point values in the interval \([0, 1)\). Zero is possible; one is excluded.
+2. **Replacing `100` with `5`:** Each array contains five values instead of 100. The scatter plot displays five points instead of 100.
+3. **Compatible lengths:** Each x-value, y-value, and z-value describes one observation in 3D space. The arrays must contain the same number of values so that Matplotlib can pair them into complete `(x, y, z)` points. For example, `x[0]`, `y[0]`, and `z[0]` form the first point.
+
 ---
 
 # 4. A Meaningful Scientific 3D Example
@@ -300,6 +306,8 @@ Because we know something about the relationship between the variables. We can a
 > What mathematical relationship generated these points?
 
 That is the beginning of scientific visualization.
+
+**Answer:** This example is better than random data because the relationship is known: for each x-value, y is its sine and z is its cosine. Students can predict and verify the shape rather than trying to interpret unrelated random points.
 
 ## Active Learning Checkpoint 1
 
@@ -916,6 +924,19 @@ def update(frame):
 
 The x- and y-slices do not select the same number of observations. Correct the second slice.
 
+**Correction:**
+
+```python
+def update(frame):
+    line.set_data(
+        x[:frame+1],
+        y[:frame+1]
+    )
+    return line,
+```
+
+The second slice must also end at `frame+1`. Both arrays then contain the same number of observations, and their values remain paired by index. For `frame = 0`, each slice contains one value; for `frame = 1`, each contains two values, and so on.
+
 ## 11.4 Systematic debugging checklist
 
 When an animation fails, ask:
@@ -931,6 +952,18 @@ When an animation fails, ask:
 9. Is the issue related to the display environment or video writer?
 
 Do not randomly rewrite the program. Narrow down the problem one step at a time.
+
+### What each debugging question means
+
+1. **Does the data exist?** Check that the arrays or DataFrame columns were created, are not empty, and contain the expected values.
+2. **Are the x- and y-arrays the expected lengths?** Print `len(x_values)` and `len(y_values)`. For a line, the two coordinate arrays must have matching lengths.
+3. **Is the update function being called?** Temporarily print the frame number inside `update(frame)` to confirm that Matplotlib is invoking it.
+4. **Is the frame value in the expected range?** For `frames=len(x)`, valid integer frame values are `0` through `len(x)-1`.
+5. **Are the x- and y-slices aligned?** Use matching slice boundaries, such as `x[:frame+1]` and `y[:frame+1]`, so paired coordinates refer to the same observations.
+6. **Is the graphical object being updated?** Confirm that `line.set_data(...)` (or the appropriate artist update method) is called on the artist created for the animation.
+7. **Are the axis limits appropriate?** The data must fall within the displayed x- and y-axis limits. Set limits that include all intended observations.
+8. **Does the animation display with `blit=False`?** If it works only with `blit=False`, the issue may involve blitting support or the artist-return behavior in that environment.
+9. **Is the issue related to the display environment or video writer?** Separate interactive display problems from export problems. For MP4 export, inspect the FFmpeg installation, writer configuration, output path, permissions, and full exception message.
 
 ---
 
@@ -1400,6 +1433,17 @@ Without reading the lecture aloud, explain:
 7. Why does the function return `line,`?
 8. What does `frames=len(x)` request?
 
+### Practice A — Model answers
+
+1. `x` stores the horizontal coordinates generated for the graph; `y` stores the corresponding sine values, usually created with `np.sin(x)`.
+2. `line, = ax.plot([], [])` creates a Line2D artist with initially empty x- and y-data. The trailing comma unpacks the one-element list returned by `plot`.
+3. `init()` clears the line so the animation begins with no plotted observations.
+4. `frame` identifies the current animation frame. In the common `frames=len(x)` pattern, it takes values from `0` through `len(x)-1`.
+5. `frame+1` is used because slicing excludes its stop index and frame numbering begins at zero. It includes the current observation.
+6. `line.set_data()` replaces the line artist's x- and y-coordinate data for the current frame.
+7. `return line,` returns the changed artist in a one-element tuple. `FuncAnimation` uses the returned artist when managing/redrawing the animation, particularly with blitting.
+8. `frames=len(x)` requests one frame per x-value. If `len(x)` is 100, the frame values are 0 through 99.
+
 ## Practice B — Trace the LIA animation
 
 Open the sample `project.py` and explain:
@@ -1414,6 +1458,19 @@ Open the sample `project.py` and explain:
 8. What would happen if the code used `iloc[i:]` instead?
 9. Why does `frames=len(q)` make sense here?
 10. What does `fps=3` control?
+
+### Practice B — Model answers
+
+1. `visualize(d)` receives the DataFrame passed by the main program when it calls `visualize(...)`. In the sample project, this is the DataFrame containing the analyzed water-quality records.
+2. `q = d.sort_values("Date")` creates a date-sorted DataFrame so the animation reveals measurements in chronological order. Without sorting, the plotted sequence would follow the existing row order.
+3. The y-values come from the `Nitrate_mg_L` column.
+4. The x-values are observation positions (`0, 1, 2, ...`), not actual dates. The date column determines the order after sorting.
+5. `np.arange(i+1)` creates the integer positions from zero through `i`, inclusive. For `i = 2`, it returns `[0, 1, 2]`.
+6. `q.Nitrate_mg_L.iloc[:i+1]` selects the nitrate readings from row position zero through row position `i`, inclusive.
+7. Both arrays use the same stop expression, `i+1`, so they contain the same number of observations. Their elements at each index refer to the same record.
+8. `iloc[i:]` selects the current row and all later rows, not the observations from the beginning through the current row. It therefore does not create a progressively growing history and will generally have a different length from `np.arange(i+1)`.
+9. `frames=len(q)` requests one frame for each row in the sorted DataFrame. Each frame can reveal one additional observation.
+10. `fps=3` sets the exported MP4 to three frames per second. It controls video playback rate; it is distinct from `interval`, which controls the delay between frames in interactive playback.
 
 ## Practice C — Predict before changing code
 
@@ -1433,6 +1490,8 @@ frames=min(10, len(q))
 
 What portion of the sorted observations will appear? This is a debugging experiment, not the final project implementation.
 
+**Answer:** At most the first 10 frames are generated, so the animation reveals the first 10 observations in the date-sorted DataFrame (or all observations if `q` contains fewer than 10 rows). It does not show the entire dataset when there are more than 10 rows.
+
 **2. Animate a different measurement**
 
 The current animation uses:
@@ -1442,6 +1501,17 @@ q.Nitrate_mg_L.iloc[:i+1]
 ```
 
 Identify what must change to animate dissolved oxygen instead. Update the y-axis label and title as well.
+
+**Answer:** Replace the nitrate column selection with the actual dissolved-oxygen column name in the DataFrame. For example, if the column is named `Dissolved_Oxygen_mg_L`, use:
+
+```python
+line.set_data(
+    np.arange(i+1),
+    q.Dissolved_Oxygen_mg_L.iloc[:i+1]
+)
+```
+
+Also change the y-axis label to `Dissolved oxygen (mg/L)` and change the title to something such as `Dissolved Oxygen Progression`. The column name shown here is an example; use the exact column name in your own dataset.
 
 **3. Find the indexing bug**
 
@@ -1471,6 +1541,8 @@ MP4 not saved; install FFmpeg: ...
 ```
 
 What failed? What should you inspect or install? Why is it incorrect to claim that the MP4 deliverable is complete?
+
+**Model answer:** The MP4 export failed. First inspect the full exception message and confirm that FFmpeg is installed and available on the system path (or configure a valid writer executable). Also check that the output folder exists and that the program has permission to write to it. After fixing the problem, run the export again and verify that the MP4 file was actually created, has a non-zero file size, and plays. It is incorrect to claim completion merely because the Python code attempted `ani.save(...)`; the deliverable is the successfully generated and playable video file.
 
 ## Practice D — Suggested LIA demonstration
 
