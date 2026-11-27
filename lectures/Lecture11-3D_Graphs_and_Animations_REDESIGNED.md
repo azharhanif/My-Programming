@@ -1069,15 +1069,8 @@ The same frame/update idea can be applied to a 3D line.
 
 Consider a moving particle:
 ```
-[
-x(t)=\cos(t)
-]
-
-
+x(t)=cos(t)
 y(t)=sin(t)
-
-
-
 z(t)=t
 
 ```
