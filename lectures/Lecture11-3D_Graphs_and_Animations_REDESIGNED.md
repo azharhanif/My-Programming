@@ -317,6 +317,30 @@ z = np.cos(x)
 4. What is approximately the last value of `x`?
 5. Why are `y` and `z` different even though they use the same `x`?
 
+### Possible answers and explanations
+
+The five equally spaced x-values are approximately:
+
+```text
+[0, π/2, π, 3π/2, 2π]
+```
+
+The corresponding arrays are:
+
+```text
+x = [0,       1.571,  3.142,  4.712,  6.283]
+y = [0,       1,      0,     -1,      0]
+z = [1,       0,     -1,      0,      1]
+```
+
+1. **Five observations.** The third argument of `np.linspace(start, stop, num)` is `5`, so NumPy generates five values, including both endpoints.
+2. **Approximately 0.** This is the starting value supplied to `np.linspace`.
+3. **Approximately 0.** The first x-value is 0, and `sin(0) = 0`.
+4. **Approximately 6.283**, which is \(2\pi\). `np.linspace` includes the endpoint by default.
+5. **They apply different mathematical functions to the same x-values.** `y` stores the sine of each x-value, while `z` stores its cosine. The input coordinates are shared, but the calculated outputs differ.
+
+The approximate values above are rounded for readability. Small floating-point representation differences are normal.
+
 ---
 
 # 5. 3D Line Plots
@@ -364,6 +388,14 @@ Suppose you have measurements of 100 stars.
 
 - Would you automatically connect the stars with `ax.plot(...)`? Why or why not?
 - Now suppose you have 100 sequential measurements of the position of a moving object. Would a line plot make more sense? Explain.
+
+### Possible answers and explanations
+
+**1. Measurements of 100 stars:** No, not automatically. If each star is an independent object and the observations have no meaningful sequence, a scatter plot is usually more appropriate. Connecting the points would imply an ordered path or relationship between one star and the next that may not exist in the data. A 3D scatter plot can show the stars' positions without suggesting that they form a continuous trajectory.
+
+**2. Sequential positions of a moving object:** Yes, a line plot usually makes more sense. The measurements are ordered in time, and connecting consecutive positions communicates the path followed by the object. The order of the observations matters.
+
+**Important qualification:** The choice depends on what the data represents and what relationship the graph is intended to communicate. A scatter plot can still be useful for sequential data when the goal is to show individual measurements without emphasizing a path. A line plot should not be used merely because it is available; the connection between observations must have meaning.
 
 ---
 
@@ -715,6 +747,26 @@ What is the result of:
 4. `values[2:]`
 
 Why is `values[:frame+1]` useful for progressively revealing a graph?
+
+### Possible answers and explanations
+
+1. `values[:1]` produces `[5]`. The slice starts at index 0 and stops before index 1.
+2. `values[:3]` produces `[5, 10, 15]`. It selects indexes 0, 1, and 2.
+3. `values[:len(values)]` produces `[5, 10, 15, 20, 25, 30]`. Since the list has six elements, this is equivalent to `values[:6]` and selects the entire list.
+4. `values[2:]` produces `[15, 20, 25, 30]`. It starts at index 2 and continues to the end because no stop index is supplied.
+
+**Why use `values[:frame+1]` in an animation?**
+
+It selects all values from the beginning through the current frame. Because frame numbering starts at zero, adding one ensures that the first frame contains one value:
+
+| `frame` | Expression | Result |
+|---:|---|---|
+| 0 | `values[:1]` | `[5]` |
+| 1 | `values[:2]` | `[5, 10]` |
+| 2 | `values[:3]` | `[5, 10, 15]` |
+| 3 | `values[:4]` | `[5, 10, 15, 20]` |
+
+This creates a cumulative reveal: each frame retains the earlier values and adds the next one. When used for a line graph, the line progressively grows as more observations are displayed.
 
 ---
 
