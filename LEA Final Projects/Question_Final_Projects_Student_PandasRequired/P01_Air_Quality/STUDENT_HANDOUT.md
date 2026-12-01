@@ -73,8 +73,7 @@ After Phase 1 is accepted, extend the same program to complete the following: Ca
 
 After Phase 2 is accepted, extend the same program to complete the following: Create a PM2.5 time-series plot, pollutant distribution histogram, PM10-versus-NO2 scatter plot, and a 3D plot using time/index, PM2.5, and PM10. Animate PM2.5 progression. Export anomaly and station-summary CSV files..
 
-**Required outputs:** the complete project folder, all required PNG plots, one MP4 animation using the Lecture 11 `FuncAnimation` workflow, exported CSV files, a 2–4 page report or presentation, and a README with run instructions.
-
+**Required outputs:** the complete project folder, all required PNG plots, one MP4 animation using the Lecture 11 `FuncAnimation` workflow, exported CSV files.
 
 ## Final deliverables
 
