@@ -9,7 +9,7 @@
 - Use Pandas operations already practised in class.
 - For Part B, answer **any TWO** of the three coding questions.
 - Your code should print the requested result. For a chart, show the chart with `plt.show()`.
-- The instructor will identify the correct DataFrame and column names for your project if your variable names differ from the examples.
+
 
 ## Marks
 | Part | Requirement | Marks |
