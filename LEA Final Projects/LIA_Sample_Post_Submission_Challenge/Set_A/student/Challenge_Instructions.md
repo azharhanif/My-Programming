@@ -14,11 +14,11 @@
 ## Marks
 | Part | Requirement | Marks |
 |---|---|---:|
-| A | Answer any ONE of the three short questions | 8 |
-| B | Complete any TWO of the three coding questions (8 marks each) | 16 |
-| **Total** | | **24** |
+| A | Answer any ONE of the three short questions | 6 |
+| B | Complete any TWO of the three coding questions (7 marks each) | 14 |
+| **Total** | | **20** |
 
-## Part A — Short questions (answer any ONE, 8 marks)
+## Part A — Short questions (answer any ONE, 6 marks)
 
 ### A1. What does `df.head()` display?
 
@@ -32,7 +32,7 @@ Write your answer in your own words.
 
 Write your answer in your own words.
 
-## Part B — Coding (answer any TWO, 8 marks each)
+## Part B — Coding (answer any TWO, 7 marks each)
 
 ### B1 — Find the row with the highest measurement
 
