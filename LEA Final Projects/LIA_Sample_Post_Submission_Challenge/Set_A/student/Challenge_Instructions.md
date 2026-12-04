@@ -4,7 +4,7 @@
 **Focus:** Simple maximum, average filter, and a basic bar chart.
 
 ## Instructions
-- Work with your own submitted project and its existing cleaned/analysed DataFrame.
+- Use the Sample Data provided OR Work with your own submitted project and its existing cleaned/analysed DataFrame.
 - Do not rewrite the original project or repeat its full analysis.
 - Use Pandas operations already practised in class.
 - For Part B, answer **any TWO** of the three coding questions.
